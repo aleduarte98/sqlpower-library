@@ -63,6 +63,18 @@ public class JDBCDataSource extends SPDataSource {
 	public static final String PL_PORT = "PORT";
 
 	/**
+	 * The bundled drivers were updated, but saved PL.INI files (and the default
+	 * database types, so that older versions of the application can still share
+	 * the same PL.INI) refer to them by their original file names.
+	 */
+	private static String currentBuiltinName(String jarName) {
+		if (jarName.startsWith("postgresql-")) return "postgresql.jar";
+		if (jarName.startsWith("mysql-connector-java")) return "mysql-connector-j.jar";
+		if (jarName.startsWith("sqljdbc4") || jarName.equals("sqlserver_2005.jar")) return "mssql-jdbc.jar";
+		return jarName;
+	}
+
+	/**
 	 * The custom JDBC classloaders in this app support special "builtin:" and
 	 * "server:" filename prefixes, which means a JAR file as a resource on the
 	 * classpath or on a remote HTTP server rather than an absolute local path
@@ -89,7 +101,7 @@ public class JDBCDataSource extends SPDataSource {
 		URL location;
 		try {
 			if (jarFileName.startsWith(BUILTIN)) {
-				String jarName = jarFileName.substring(BUILTIN.length());
+				String jarName = currentBuiltinName(jarFileName.substring(BUILTIN.length()));
 				location = classLoader.getResource(jarName);
 				if (location == null) {
 					logger.warn("Couldn't find built-in system resource \""

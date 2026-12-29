@@ -144,15 +144,16 @@ public abstract class ConnectionDecorator implements Connection {
 	    String driverName = delegate.getMetaData().getDriverName();
 		logger.debug("static createFacade, driver class is: " + delegate.getClass().getName());
         logger.debug("static createFacade, driver name is: " + driverName);
-		if (driverName.equals("PostgreSQL Native Driver")) {
+		if (driverName.startsWith("PostgreSQL")) {
 			return new PostgresConnectionDecorator(delegate);
         } else if (driverName.equals("Oracle JDBC driver")) {
             return new OracleConnectionDecorator(delegate);
         } else if (driverName.equals("SQLServer")
         		|| driverName.equals("Microsoft SQL Server 2005 JDBC Driver")
-        		|| driverName.startsWith("Microsoft SQL Server JDBC Driver")) {
+        		|| driverName.startsWith("Microsoft SQL Server JDBC Driver")
+        		|| driverName.startsWith("Microsoft JDBC Driver")) {
         	return new SQLServerConnectionDecorator(delegate);      	
-        } else if (driverName.equals("MySQL-AB JDBC Driver")) {
+        } else if (driverName.startsWith("MySQL")) {
             return new MySQLConnectionDecorator(delegate);
         } else if (driverName.equals("HSQL Database Engine Driver")) {
             return new HSQLDBConnectionDecorator(delegate);

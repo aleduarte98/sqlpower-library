@@ -176,7 +176,7 @@ public class OracleDatabaseMetaDataDecorator extends DatabaseMetaDataDecorator {
 			stmt.close();
 			stmt = null;
 			Map<String, String> indexTypes = new HashMap<String, String>();
-			indexTypes = getIndexType(table);
+			indexTypes = getIndexType(schema, table);
 			while (crs.next()) {
 				crs.updateShort(7, Short.valueOf(crs.getString(7)));
 				//Oracle is stupid...never represent a boolean as a 0 or 1 of type Long
@@ -273,7 +273,7 @@ public class OracleDatabaseMetaDataDecorator extends DatabaseMetaDataDecorator {
 	 * This uses an index name and a table name to find out the index type. The
 	 * index type is returned as a map of Index name and index types
 	 */
-	private Map<String, String> getIndexType(String tableName) throws SQLException {
+	private Map<String, String> getIndexType(String owner, String tableName) throws SQLException {
 		Map<String, String> indexTypes = new HashMap<String, String>();
 		Statement stmt = null;
 		ResultSet rs = null;
@@ -282,8 +282,7 @@ public class OracleDatabaseMetaDataDecorator extends DatabaseMetaDataDecorator {
 		try {
 			stmt = getConnection().createStatement();
 			
-			// FIXME have to query all_indexes and specify owner in where clause (and take owner as method param)
-			String sql = "SELECT INDEX_NAME, INDEX_TYPE FROM user_indexes WHERE TABLE_NAME=" +SQL.quote(tableName);
+			String sql = "SELECT INDEX_NAME, INDEX_TYPE FROM all_indexes WHERE OWNER=" + SQL.quote(owner) + " AND TABLE_NAME=" + SQL.quote(tableName);
 
 			logger.debug("SQL statement was " + sql);
 			rs = stmt.executeQuery(sql);
