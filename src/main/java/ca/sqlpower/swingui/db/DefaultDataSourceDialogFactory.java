@@ -83,7 +83,7 @@ public class DefaultDataSourceDialogFactory implements DataSourceDialogFactory {
         };
         
         JDialog d = DataEntryPanelBuilder.createDataEntryPanelDialog(
-                dataSourcePanel, parentWindow, "Data Source Properties", "OK", okCall, cancelCall);
+                dataSourcePanel, parentWindow, ca.sqlpower.swingui.Messages.getString("UI.dataSourceProperties"), ca.sqlpower.swingui.Messages.getString("UI.ok"), okCall, cancelCall);
         d.pack();
         d.setLocationRelativeTo(parentWindow);
         d.setVisible(true);

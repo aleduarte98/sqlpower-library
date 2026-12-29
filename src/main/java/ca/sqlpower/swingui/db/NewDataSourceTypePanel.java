@@ -96,12 +96,12 @@ public class NewDataSourceTypePanel implements DataEntryPanel {
 			}
 		});
 		
-		blankOption = new JRadioButton(new AbstractAction("Blank") {
+		blankOption = new JRadioButton(new AbstractAction(ca.sqlpower.swingui.Messages.getString("UI.blank")) {
 			public void actionPerformed(ActionEvent e) {
 				existingDSTypes.setEnabled(false);
 			}
 		});
-		copyOption = new JRadioButton(new AbstractAction("Copy defaults from..") {
+		copyOption = new JRadioButton(new AbstractAction(ca.sqlpower.swingui.Messages.getString("UI.copyDefaults")) {
 			public void actionPerformed(ActionEvent e) {
 				existingDSTypes.setEnabled(true);
 			}
@@ -119,7 +119,7 @@ public class NewDataSourceTypePanel implements DataEntryPanel {
 		DefaultFormBuilder builder = new DefaultFormBuilder(new FormLayout("pref"));
 		builder.setDefaultDialogBorder();
 		
-		builder.append("New Data Source Type");
+		builder.append(ca.sqlpower.swingui.Messages.getString("UI.newDsType"));
 		builder.append(blankOption);
 		builder.append(copyOption);
 		builder.append(existingDSTypes);

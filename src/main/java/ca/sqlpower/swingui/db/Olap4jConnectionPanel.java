@@ -78,18 +78,18 @@ public class Olap4jConnectionPanel implements DataEntryPanel {
         panel.add(nameField, "grow, span 3, wrap, gapbottom unrel");
         
         ButtonGroup connectionTypeGroup = new ButtonGroup();
-        inProcessType = new JRadioButton("In-process Mondrian Server");
+        inProcessType = new JRadioButton(ca.sqlpower.swingui.Messages.getString("UI.mondrianServer"));
         connectionTypeGroup.add(inProcessType);
         panel.add(inProcessType, "span 2,wrap");
         
-        panel.add(new JLabel("Database Connection"), "span 2, gapbefore 25px");
+        panel.add(new JLabel(ca.sqlpower.swingui.Messages.getString("UI.dbConnection")), "span 2, gapbefore 25px");
         dataSourceBox = new JComboBox(new ConnectionComboBoxModel(dsCollection));
         if (olapDataSource.getDataSource() != null) {
             dataSourceBox.setSelectedItem(olapDataSource.getDataSource());
         }
         panel.add(dataSourceBox, "grow,wrap, wmax 500");
         
-        panel.add(new JLabel("Mondrian Schema"), "span 2, gapbefore 25px");
+        panel.add(new JLabel(ca.sqlpower.swingui.Messages.getString("UI.mondrianSchema")), "span 2, gapbefore 25px");
         schemaFileField = new JTextField();
         URI initialSchemaURI = olapDataSource.getMondrianSchema();
         if (initialSchemaURI != null && initialSchemaURI.getScheme() != null && initialSchemaURI.getScheme().equals("file")) {
@@ -109,10 +109,10 @@ public class Olap4jConnectionPanel implements DataEntryPanel {
             }
         });
         
-        xmlaType = new JRadioButton("Remote XML/A Server");
+        xmlaType = new JRadioButton(ca.sqlpower.swingui.Messages.getString("UI.xmlaServer"));
         connectionTypeGroup.add(xmlaType);
         panel.add(xmlaType, "span 2,wrap");
-        panel.add(new JLabel("XML/A Server URL"), "span 2, gapbefore 25px");
+        panel.add(new JLabel(ca.sqlpower.swingui.Messages.getString("UI.xmlaUrl")), "span 2, gapbefore 25px");
         URI xmlaServerURI = olapDataSource.getXmlaServer();
         xmlaUriField = new JTextField(xmlaServerURI == null ? "" : xmlaServerURI.toString());
         panel.add(xmlaUriField, "growx, wmax 500");
@@ -146,13 +146,13 @@ public class Olap4jConnectionPanel implements DataEntryPanel {
                 // We validate through both URI and URL.
                 olapDataSource.setXmlaServer(new URI(xmlaUriField.getText()).toURL().toExternalForm());
             } catch (MalformedURLException e) {
-                JOptionPane.showMessageDialog(panel, "XML/A Server URI is not valid.");
+                JOptionPane.showMessageDialog(panel, ca.sqlpower.swingui.Messages.getString("UI.xmlaInvalid"));
                 return false;
             } catch (URISyntaxException e) {
-                JOptionPane.showMessageDialog(panel, "XML/A Server URI is not valid.");
+                JOptionPane.showMessageDialog(panel, ca.sqlpower.swingui.Messages.getString("UI.xmlaInvalid"));
                 return false;
             } catch (IllegalArgumentException e) {
-                JOptionPane.showMessageDialog(panel, "XML/A Server URI is not valid.");
+                JOptionPane.showMessageDialog(panel, ca.sqlpower.swingui.Messages.getString("UI.xmlaInvalid"));
                 return false;
             }
         } else {

@@ -58,10 +58,10 @@ public class FontSelector implements DataEntryPanel {
     private static final Logger logger = Logger.getLogger(FontSelector.class);
     
     private static enum FontStyle {
-        PLAIN("Plain", Font.PLAIN),
-        BOLD("Bold", Font.BOLD),
-        ITALIC("Italic", Font.ITALIC),
-        BOLD_ITALIC("Bold Italic", Font.BOLD | Font.ITALIC);
+        PLAIN(Messages.getString("UI.plain"), Font.PLAIN),
+        BOLD(Messages.getString("UI.bold"), Font.BOLD),
+        ITALIC(Messages.getString("UI.italic"), Font.ITALIC),
+        BOLD_ITALIC(Messages.getString("UI.boldItalic"), Font.BOLD | Font.ITALIC);
         
         private final String humanName;
         private final int styleCode;

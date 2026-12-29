@@ -79,9 +79,9 @@ public class DataSourceTypeCopyPropertiesPanel implements DataEntryPanel {
 	private JPanel buildUI() {
 		DefaultFormBuilder builder = new DefaultFormBuilder(new FormLayout("pref"));
 		builder.setDefaultDialogBorder();
-		builder.append(new JLabel("Copy all properties from which data source type?"));
+		builder.append(new JLabel(ca.sqlpower.swingui.Messages.getString("UI.copyFrom")));
 		builder.append(dsTypesComboBox);
-		builder.append(new JLabel("Note: This will overwrite all current settings on " + dsType.getName() + "."));
+		builder.append(new JLabel(ca.sqlpower.swingui.Messages.getString("UI.copyWarning") + " " + dsType.getName() + "."));
 		return builder.getPanel();
 	}
 	

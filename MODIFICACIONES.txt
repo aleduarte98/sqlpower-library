@@ -1,13 +1,16 @@
-SQL Power Architect 2.1.0 (versión modificada, no oficial)
+SQL Power Architect 2.2.0 (versión modificada, no oficial)
 Basada en SQL Power Architect 2.0.11 y sqlpower-library, (c) SQL Power Group Inc.
 Licencia: GNU GPL v3 (ver LICENSE.txt). Modificado el 29-12-2026. Sin garantía.
 
 Cambios respecto al original:
-- Compatible con Java 24; se incluye el entorno de ejecución de Java.
+- Compatible con Java 24 y 25; se incluye el entorno de ejecución de Java.
 - Nueva plataforma "Oracle 12c+": columnas IDENTITY, nombres de hasta 128 caracteres,
   NVARCHAR2, CLOB, BLOB y RAW en lugar de NVARCHAR, LONG y LONG RAW, y URL por servicio.
 - Drivers JDBC incluidos y actualizados: Oracle, PostgreSQL, MySQL y SQL Server.
 - Tipos de índice de Oracle correctos también en tablas de otros esquemas.
-- Interfaz FlatLaf y suavizado del diagrama activado por defecto.
+- Interfaz en español, elegida según el idioma de Windows o en Preferencias.
+- Temas claro y oscuro, y cuadrícula en el diagrama (menú Ventana). La impresión y el PDF
+  siguen saliendo con fondo blanco.
+- Nuevo aspecto de tablas, panel lateral y pantalla de bienvenida (FlatLaf).
 - log4j 1.2.15 reemplazado por reload4j 1.2.27.
 - El envío de informes de error y la búsqueda de actualizaciones están desactivados por defecto.

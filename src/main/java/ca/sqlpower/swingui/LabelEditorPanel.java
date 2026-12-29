@@ -119,7 +119,7 @@ public abstract class LabelEditorPanel implements DataEntryPanel {
         	VariableLabel.insertLabels(getVariablesHelper(), textArea.getDocument(), textArea);
 
         	Action insertVariableAction = new InsertVariableAction(
-        			"Variables",
+        			Messages.getString("UI.variables"),
         			getVariablesHelper(),
         			null, 
         			new VariableInserter() {
@@ -138,7 +138,7 @@ public abstract class LabelEditorPanel implements DataEntryPanel {
         			}, 
         			textArea);
 
-			variableButton = new JButton("Variables");
+			variableButton = new JButton(Messages.getString("UI.variables"));
         	variableButton.setAction(insertVariableAction);
 
         	// Maps CTRL+SPACE to insert variable
@@ -188,13 +188,13 @@ public abstract class LabelEditorPanel implements DataEntryPanel {
         	alignmentBox.add(variableButton);
         }
         
-        fb.append("Alignment", alignmentBox,7);
+        fb.append(Messages.getString("UI.alignment"), alignmentBox,7);
         fb.appendRelatedComponentsGapRow();
         fb.appendRow("pref");
         fb.nextLine(2);
         
         bgColor = new JComboBox(ColourScheme.BACKGROUND_COLOURS);
-        fb.append("Label Colour", bgColor);
+        fb.append(Messages.getString("UI.labelColour"), bgColor);
         ColorCellRenderer renderer = new ColorCellRenderer(40, 20);
         bgColor.setRenderer(renderer);
         bgColor.setSelectedItem(label.getBackgroundColour());
@@ -207,14 +207,14 @@ public abstract class LabelEditorPanel implements DataEntryPanel {
     		}
     	});
         
-        bgIsNull = new JCheckBox("Transparent",label.getBackgroundColour() == null);
+        bgIsNull = new JCheckBox(Messages.getString("UI.transparent"),label.getBackgroundColour() == null);
         fb.append(bgIsNull);
         fb.appendRelatedComponentsGapRow();
         fb.appendRow("pref");
         fb.nextLine(2);
         
         fgColor = new JComboBox(ColourScheme.FOREGROUND_COLOURS);
-        fb.append("Text Colour", fgColor);
+        fb.append(Messages.getString("UI.textColour"), fgColor);
         fgColor.setRenderer(renderer);
         fgColor.setSelectedItem(label.getForegroundColour());
         
@@ -223,7 +223,7 @@ public abstract class LabelEditorPanel implements DataEntryPanel {
         fb.nextLine(2);
         
         bdColor = new JComboBox(ColourScheme.FOREGROUND_COLOURS);
-        fb.append("Border Colour", bdColor);
+        fb.append(Messages.getString("UI.borderColour"), bdColor);
         bdColor.setRenderer(renderer);
         bdColor.setSelectedItem(label.getBorderColour());
         if (label.getBorderColour() == null) {
@@ -235,7 +235,7 @@ public abstract class LabelEditorPanel implements DataEntryPanel {
     		}
     	});
         
-        borderIsNull = new JCheckBox("No Border",label.getBorderColour() == null);
+        borderIsNull = new JCheckBox(Messages.getString("UI.noBorder"),label.getBorderColour() == null);
         fb.append(borderIsNull);
         
         fb.appendRelatedComponentsGapRow();
@@ -243,7 +243,7 @@ public abstract class LabelEditorPanel implements DataEntryPanel {
         fb.nextLine(2);
         
         textArea.setFont(label.getFont());
-        JLabel textLabel = fb.append("Text", new JScrollPane(textArea),7);
+        JLabel textLabel = fb.append(Messages.getString("UI.text"), new JScrollPane(textArea),7);
         textLabel.setVerticalTextPosition(JLabel.TOP);
         fb.appendRow("pref");
         fb.nextLine();
@@ -258,7 +258,7 @@ public abstract class LabelEditorPanel implements DataEntryPanel {
         			textArea.setFont(fontSelector.getSelectedFont());
         		}
         	});
-        	fb.append("Font", fontSelector.getPanel(),5);
+        	fb.append(Messages.getString("UI.font"), fontSelector.getPanel(),5);
         }
 
 

@@ -292,7 +292,9 @@ public class SessionPersisterSuperConverter {
 			}
 			
 		} else if (JDBCDataSource.class.isAssignableFrom(type)) {
-			if (((String) o).equals("PlayPen Database")) {
+			// the name depends on the language the program is running in
+			if (o.equals("PlayPen Database")
+					|| o.equals(ca.sqlpower.sqlobject.Messages.getString("SQLDatabase.playPenDB"))) {
 				return new JDBCDataSource(dsCollection);
 			} else {
 				return dsCollection.getDataSource((String) o, JDBCDataSource.class);

@@ -64,7 +64,7 @@ public class FancyExportableJTable extends EditableJTable {
 		
 		public PopupMenuMouseListener() {
 			menu = new JPopupMenu();
-			menu.add(new AbstractAction("Change Font Size..") {
+			menu.add(new AbstractAction(ca.sqlpower.swingui.Messages.getString("UI.changeFont")) {
 				public void actionPerformed(ActionEvent arg0) {
 					final FontSelector fontSelector = new FontSelector(getFont());
 					Callable<Boolean> okCall = new Callable<Boolean>() {
@@ -87,8 +87,8 @@ public class FancyExportableJTable extends EditableJTable {
 					JDialog d = DataEntryPanelBuilder.createDataEntryPanelDialog(
 					        fontSelector,
 					        getTopLevelAncestor(),
-					        "Choose a font",
-					        "OK",
+					        ca.sqlpower.swingui.Messages.getString("UI.chooseFont"),
+					        ca.sqlpower.swingui.Messages.getString("UI.ok"),
 					        okCall,
 					        cancelCall);
 					d.setVisible(true);
@@ -117,7 +117,7 @@ public class FancyExportableJTable extends EditableJTable {
 	/**
 	 * This action will export the table in its current state to HTML.
 	 */
-	private final Action exportHTMLAction = new AbstractAction("Export Selected to HTML..") {
+	private final Action exportHTMLAction = new AbstractAction(ca.sqlpower.swingui.Messages.getString("UI.exportHtml")) {
         public void actionPerformed(ActionEvent e) {
             TableModelHTMLFormatter htmlFormatter= new TableModelHTMLFormatter();
             for (Map.Entry<Integer, Format> entry : columnFormatters.entrySet()) {
@@ -152,7 +152,7 @@ public class FancyExportableJTable extends EditableJTable {
     /**
      * This action will export the table in its current state to CSV.
      */
-    private final Action exportCSVAction = new AbstractAction("Export Selected to CSV..") {
+    private final Action exportCSVAction = new AbstractAction(ca.sqlpower.swingui.Messages.getString("UI.exportCsv")) {
         public void actionPerformed(ActionEvent e) {
             TableModelCSVFormatter csvFormatter = new TableModelCSVFormatter();
             for (Map.Entry<Integer, Format> entry : columnFormatters.entrySet()) {

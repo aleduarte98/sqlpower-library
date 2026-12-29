@@ -89,21 +89,21 @@ public class SearchTextField {
 	public SearchTextField(Search s, int columns) {
 		this.search = s;
 		searchTypePopup = new JPopupMenu();
-		searchTypePopup.add(new JMenuItem(new AbstractAction("Substring") {
+		searchTypePopup.add(new JMenuItem(new AbstractAction(Messages.getString("UI.substring")) {
 			public void actionPerformed(ActionEvent e) {
 				searchType = SearchType.SUBSTRING;
 				searchTypeIcon.setIcon(composeWithArrow(SUBSTRING_ICON));
 				doSearch();
 			}
 		}));
-		searchTypePopup.add(new JMenuItem(new AbstractAction("Regular Exp") {
+		searchTypePopup.add(new JMenuItem(new AbstractAction(Messages.getString("UI.regex")) {
 			public void actionPerformed(ActionEvent e) {
 				searchType = SearchType.REG_EX;
 				searchTypeIcon.setIcon(composeWithArrow(REG_EX_ICON));
 				doSearch();
 			}
 		}));
-		searchTypePopup.add(new JMenuItem(new AbstractAction("Exact Match") {
+		searchTypePopup.add(new JMenuItem(new AbstractAction(Messages.getString("UI.exactMatch")) {
 			public void actionPerformed(ActionEvent e) {
 				searchType = SearchType.EXACT_MATCH;
 				searchTypeIcon.setIcon(composeWithArrow(EXACT_MATCH_ICON));

@@ -51,7 +51,7 @@ public class DefaultDataSourceTypeDialogFactory implements
 
     public Window showDialog(Window owner) {
     	 if (d == null) {
-	    		d = SPSUtils.makeOwnedDialog(owner, "JDBC Drivers");
+	    		d = SPSUtils.makeOwnedDialog(owner, ca.sqlpower.swingui.Messages.getString("UI.jdbcDrivers"));
 	        	editor = new DataSourceTypeEditor(dsCollection, owner);
 	        	
 	        	JPanel cp = new JPanel(new BorderLayout(12,12));

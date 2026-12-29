@@ -127,7 +127,7 @@ public class DataSourceTypeEditor implements DataEntryPanel {
 				final JDialog d = DataEntryPanelBuilder.createDataEntryPanelDialog(
 						copyPropertiesPanel,
 						owner,
-						"Copy Properties",
+						ca.sqlpower.swingui.Messages.getString("UI.copyProperties"),
 						DataEntryPanelBuilder.OK_BUTTON_LABEL);		
 
 				d.pack();

@@ -22,9 +22,9 @@ package ca.sqlpower.swingui;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
-import java.awt.GradientPaint;
+import java.awt.Font;
 import java.awt.Graphics;
-import java.awt.Graphics2D;
+import java.awt.Insets;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
@@ -33,13 +33,14 @@ import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.Callable;
 
-import javax.swing.BorderFactory;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
+import javax.swing.UIManager;
+import javax.swing.border.AbstractBorder;
 import javax.swing.border.Border;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -64,22 +65,44 @@ public class StackedTabComponent extends JComponent {
             .getLogger(StackedTabComponent.class);
 	
 	/**
-	 * Set of gradient colours for a selected tab
+	 * Returns a colour of the current look and feel. The colours are looked up
+	 * every time they are used because the look and feel can change.
 	 */
-	private static final Color SELECTED_TAB_GRADIENT_TOP = new Color(255, 204, 66);
-	private static final Color SELECTED_TAB_GRADIENT_BOTTOM = new Color(255, 99, 00);
+	private static Color uiColour(String key, Color defaultColour) {
+		Color c = UIManager.getColor(key);
+		return c == null ? defaultColour : c;
+	}
 	
 	/**
-	 * Set of gradient colours for an unselected tab
+	 * A thin line under the tab, and a wide one at its left if it is the
+	 * selected tab or the mouse is over it.
 	 */
-	private static final Color UNSELECTED_TAB_RADIENT_TOP = new Color(221, 221, 221);
-	private static final Color UNSELECTED_TAB_GRADIENT_BOTTOM = new Color(204, 204, 204);
+	private static class TabBorder extends AbstractBorder {
+		private final boolean active;
+		
+		TabBorder(boolean active) {
+			this.active = active;
+		}
+		
+		@Override
+		public void paintBorder(Component c, Graphics g, int x, int y, int width, int height) {
+			g.setColor(uiColour("Component.borderColor", new Color(187, 187, 187)));
+			g.fillRect(x, y + height - 1, width, 1);
+			if (active) {
+				g.setColor(uiColour("Component.accentColor", new Color(43, 122, 85)));
+				g.fillRect(x, y, 3, height);
+			}
+		}
+		
+		@Override
+		public Insets getBorderInsets(Component c, Insets insets) {
+			insets.set(5, 7, 6, 5);
+			return insets;
+		}
+	}
 	
-	/**
-	 * Set of border colours for tabs (unselected and selected)
-	 */
-	private final Border UNSELECTED_LABEL_BORDER = BorderFactory.createLineBorder(new Color(187, 187, 187), 1);
-	private final Border SELECTED_OR_HOVERING_OVER_LABEL_BORDER = BorderFactory.createLineBorder(SELECTED_TAB_GRADIENT_TOP, 1);
+	private static final Border UNSELECTED_LABEL_BORDER = new TabBorder(false);
+	private static final Border SELECTED_OR_HOVERING_OVER_LABEL_BORDER = new TabBorder(true);
 	
 	private static final Icon closeIcon = new ImageIcon(StackedTab.class.getClassLoader().getResource("ca/sqlpower/swingui/closeWorkspace-12.png"));
 	
@@ -145,36 +168,26 @@ public class StackedTabComponent extends JComponent {
 		private StackedTab(String title, Component component, boolean closeable) {
 			this.title = title;
 			this.closeable = closeable;
-			tabComponent = new JPanel(new MigLayout("hidemode 3, fill, ins 0, gap 0 0", "", ""));
+			tabComponent = new JPanel(new MigLayout("hidemode 3, fill, ins 0, gap 0 0", "", "")) {
+				@Override
+				public Color getBackground() {
+					return StackedTab.this == selectedTab
+							? uiColour("Tree.background", Color.WHITE)
+							: uiColour("Panel.background", new Color(221, 221, 221));
+				}
+			};
 			if (closeable) {
-				closeIconComponent = new JLabel(closeIcon) {
-					@Override
-					protected void paintComponent(Graphics g) {
-						Graphics2D g2 = (Graphics2D)g;
-						Color topColor = (StackedTab.this == selectedTab) ? SELECTED_TAB_GRADIENT_TOP : UNSELECTED_TAB_RADIENT_TOP; 
-						Color bottomColor = (StackedTab.this == selectedTab) ? SELECTED_TAB_GRADIENT_BOTTOM : UNSELECTED_TAB_GRADIENT_BOTTOM;
-						GradientPaint gp = new GradientPaint(0, 0, topColor, 0, getHeight(), bottomColor);
-						g2.setPaint(gp);
-						g2.fillRect(0, 0, getWidth(), tabComponent.getHeight());
-						super.paintComponent(g);
-					}
-				};
+				closeIconComponent = new JLabel(closeIcon);
 				closeIconComponent.setVisible(false);
 			} else {
 				closeIconComponent = null;
 			}
 				
 			titleLabel = new JLabel(" " + title) {
-				// Override paintComponent to give it a gradient background
 				@Override
-				protected void paintComponent(Graphics g) {
-					Graphics2D g2 = (Graphics2D)g;
-					Color topColor = (StackedTab.this == selectedTab) ? SELECTED_TAB_GRADIENT_TOP : UNSELECTED_TAB_RADIENT_TOP; 
-					Color bottomColor = (StackedTab.this == selectedTab) ? SELECTED_TAB_GRADIENT_BOTTOM : UNSELECTED_TAB_GRADIENT_BOTTOM;
-					GradientPaint gp = new GradientPaint(0, 0, topColor, 0, getHeight(), bottomColor);
-					g2.setPaint(gp);
-					g2.fillRect(0, 0, StackedTabComponent.this.getWidth(), tabComponent.getHeight());
-					super.paintComponent(g);
+				public Font getFont() {
+					Font f = super.getFont();
+					return f != null && StackedTab.this == selectedTab ? f.deriveFont(Font.BOLD) : f;
 				}
 			};
 			

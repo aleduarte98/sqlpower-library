@@ -64,6 +64,7 @@ import javax.swing.ScrollPaneConstants;
 import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 import javax.swing.border.BevelBorder;
 import javax.swing.border.Border;
 import javax.swing.filechooser.FileFilter;
@@ -389,6 +390,45 @@ public class SPSUtils {
     }
 
     /**
+     * An icon whose dark parts are painted in a light colour when the look and
+     * feel is dark. Looks and feels tell that they are dark with the
+     * "laf.dark" value of the {@link UIManager}.
+     */
+    private static class ThemedIcon extends ImageIcon {
+        
+        private transient ImageIcon darkVersion;
+        
+        ThemedIcon(java.net.URL url, String description) {
+            super(url, description);
+        }
+        
+        @Override
+        public synchronized void paintIcon(Component c, java.awt.Graphics g, int x, int y) {
+            if (!UIManager.getBoolean("laf.dark") || getImage() == null) { //$NON-NLS-1$
+                super.paintIcon(c, g, x, y);
+                return;
+            }
+            if (darkVersion == null) {
+                java.awt.image.RGBImageFilter filter = new java.awt.image.RGBImageFilter() {
+                    @Override
+                    public int filterRGB(int px, int py, int argb) {
+                        float[] hsb = Color.RGBtoHSB((argb >> 16) & 0xff, (argb >> 8) & 0xff, argb & 0xff, null);
+                        // near black, or dark blue
+                        boolean dark = hsb[2] < 0.35f 
+                                || (hsb[2] < 0.55f && hsb[0] > 0.58f && hsb[0] < 0.72f && hsb[1] > 0.5f);
+                        if (!dark) return argb;
+                        int rgb = Color.HSBtoRGB(hsb[0], hsb[1] * 0.3f, 0.95f - hsb[2] * 0.4f);
+                        return (argb & 0xff000000) | (rgb & 0xffffff);
+                    }
+                };
+                darkVersion = new ImageIcon(java.awt.Toolkit.getDefaultToolkit().createImage(
+                        new java.awt.image.FilteredImageSource(getImage().getSource(), filter)));
+            }
+            darkVersion.paintIcon(c, g, x, y);
+        }
+    }
+
+    /**
      * Returns an ImageIcon with an image from the collection of
      * icons in the classpath, or null if the path was invalid.  Copied from the Swing
      * Tutorial.
@@ -408,7 +448,7 @@ public class SPSUtils {
             imgURL = SPSUtils.class.getResource(realPath);
         }
 		if (imgURL != null) {
-			return new ImageIcon(imgURL, description);
+			return new ThemedIcon(imgURL, description);
 		} else {
 			logger.debug("Couldn't find file: " + realPath); //$NON-NLS-1$
 			return null;
@@ -1180,12 +1220,17 @@ public class SPSUtils {
 
 	/**
 	 * Gets a JLabel containing the SQL Power Logo that opens up a web browser
-	 * to the SQL Power website when clicked. By default it has a
-	 * {@link Color#WHITE} background, and opaque set to true.
+	 * to the SQL Power website when clicked. It is opaque, with the same
+	 * background as the trees.
 	 */
 	public static JLabel getSQLPowerLogoLabel() {
-		JLabel sqlpLabel = new JLabel(new ImageIcon(SPSUtils.class.getClassLoader().getResource("ca/sqlpower/swingui/SQLP-90x80.png")));
-    	sqlpLabel.setBackground(Color.WHITE);
+		JLabel sqlpLabel = new JLabel(new ThemedIcon(SPSUtils.class.getClassLoader().getResource("ca/sqlpower/swingui/SQLP-90x80.png"), null)) {
+			@Override
+			public Color getBackground() {
+				Color c = UIManager.getColor("Tree.background"); //$NON-NLS-1$
+				return c == null ? Color.WHITE : c;
+			}
+		};
     	sqlpLabel.setOpaque(true);
     	sqlpLabel.setHorizontalAlignment(SwingConstants.LEFT);
     	sqlpLabel.addMouseListener(new MouseAdapter() {
@@ -1461,13 +1506,13 @@ public class SPSUtils {
 				notes.setBorder(compound);
 				panel.add(notes, "wrap, center, grow");
 				
-				final JCheckBox autoCheckCheckBox = new JCheckBox("Stop automatic updates");
+				final JCheckBox autoCheckCheckBox = new JCheckBox(Messages.getString("UI.stopUpdates"));
 				if (stopAutoChecking != null) {
 					panel.add(autoCheckCheckBox, "wrap, left");
 				}
 				
 				Box buttons = Box.createHorizontalBox();
-				JButton downloadButton = new JButton(new AbstractAction("Download Now") {
+				JButton downloadButton = new JButton(new AbstractAction(Messages.getString("UI.downloadNow")) {
 					public void actionPerformed(ActionEvent event) {
 						try {
 							BrowserUtil.launch(results.getProperty("downloadUrl"));
@@ -1481,7 +1526,7 @@ public class SPSUtils {
 						}
 					}
 				});
-				JButton cancelButton = new JButton(new AbstractAction("No thanks") {
+				JButton cancelButton = new JButton(new AbstractAction(Messages.getString("UI.noThanks")) {
 					public void actionPerformed(ActionEvent e) {
 						dialog.dispose();
 						if (stopAutoChecking != null && autoCheckCheckBox.isSelected()) {
@@ -1499,8 +1544,8 @@ public class SPSUtils {
 			} else if (!silent) {
 				JOptionPane.showMessageDialog(
 						owner, 
-						"No updates available.", 
-						"Update checker", 
+						Messages.getString("UI.noUpdates"), 
+						Messages.getString("UI.updateChecker"), 
 						JOptionPane.INFORMATION_MESSAGE);
 			}
 		} catch (Exception ex) {
@@ -1508,8 +1553,8 @@ public class SPSUtils {
 			if (!silent) {
 				JOptionPane.showMessageDialog(
 						owner, 
-						"Failed to check for updates. Are you connected to the internet?", 
-						"Update checker", 
+						Messages.getString("UI.updateFailed"), 
+						Messages.getString("UI.updateChecker"), 
 						JOptionPane.INFORMATION_MESSAGE);
 			}
 		}
