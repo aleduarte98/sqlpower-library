@@ -439,6 +439,7 @@ public class PlDotIni implements DataSourceCollection<SPDataSource> {
                     	if (key.matches("ca.sqlpower.sqlobject.SQLTypePhysicalProperties_\\d+")) {
                     		String[] values = value.split(",");
                     		String typeUUID = values[0];
+                    		if (isOldMistake(currentType.getName(), values[1])) continue;
                     		SQLTypePhysicalProperties props = new SQLTypePhysicalProperties(currentType.getName());
                     		props.setName(values[1]);
                     		props.setPrecisionType(PropertyType.valueOf(values[2]));
@@ -502,6 +503,17 @@ public class PlDotIni implements DataSourceCollection<SPDataSource> {
 
 		logger.info("Finished reading file.");
 	}
+
+    /**
+     * The default types of older versions had some names that don't exist on
+     * their platform. Files saved by those versions still have them, and they
+     * must not replace the right names.
+     */
+    private static boolean isOldMistake(String platform, String physicalName) {
+    	if (platform == null) return false;
+    	return (platform.equals("MySQL") && physicalName.equals("DOUBLE PRECISIONS"))
+    			|| (platform.startsWith("SQL Server") && physicalName.equals("NCLOB"));
+    }
 
     /**
      * This method exists to convert older properties in a Pl.ini file to new properties.

@@ -1,6 +1,18 @@
-SQL Power Architect 2.2.0 (versión modificada, no oficial)
+SQL Power Architect 2.3.0 (versión modificada, no oficial)
 Basada en SQL Power Architect 2.0.11 y sqlpower-library, (c) SQL Power Group Inc.
 Licencia: GNU GPL v3 (ver LICENSE.txt). Modificado el 29-12-2026. Sin garantía.
+
+Cambios de la versión 2.3.0:
+- Tipos de datos según la base: al elegir la base de datos del proyecto (en las propiedades
+  de una columna o en las del proyecto) se ofrecen y se muestran sus tipos propios, como
+  NUMBER y VARCHAR2 en Oracle, JSONB en PostgreSQL o DATETIME2 en SQL Server.
+- Nueva plataforma "SQL Server 2012+". Corregidos los nombres de FLOAT en MySQL y de NCLOB
+  en SQL Server.
+- Zoom con Shift o Ctrl y la rueda, o pellizcando en el panel táctil, hacia donde está el
+  puntero. Ctrl con +, - y 0. El botón central arrastra el diagrama.
+- La ordenación automática coloca las tablas por niveles, de izquierda a derecha.
+- Notas fijadas a las tablas, que se guardan con el proyecto y salen al imprimir.
+- Más colores para el fondo y el texto de las tablas, y colores personalizados.
 
 Cambios respecto al original:
 - Compatible con Java 24 y 25; se incluye el entorno de ejecución de Java.

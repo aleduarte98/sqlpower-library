@@ -21,6 +21,7 @@ package ca.sqlpower.sqlobject;
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -595,7 +596,15 @@ public class SQLColumn extends SQLObject implements java.io.Serializable, SPVari
 		Map<String, UserDefinedSQLType> typeMapByReverseName = new HashMap<String, UserDefinedSQLType>();
 		ListMultimap<String, UserDefinedSQLType> typeMapByForwardName = LinkedListMultimap.create();
 		ListMultimap<Integer, UserDefinedSQLType> typeMapByCode = LinkedListMultimap.create();
+		Map<String, UserDefinedSQLType> nativeTypes = new HashMap<String, UserDefinedSQLType>();
 		for (UserDefinedSQLType type : types) {
+				if (NativeSQLTypes.isNative(type)) {
+					// These only are candidates on the platforms that have them
+					if (NativeSQLTypes.belongsTo(type, fromPlatform)) {
+						nativeTypes.put(type.getPhysicalProperties(fromPlatform).getName().toLowerCase(), type);
+					}
+					continue;
+				}
 				typeMapByReverseName.put(type.getName().toLowerCase(), type);
 				typeMapByForwardName.put(type.getPhysicalProperties(fromPlatform).getName().toLowerCase(), type);
 				typeMapByCode.put(type.getType(), type);
@@ -613,7 +622,10 @@ public class SQLColumn extends SQLObject implements java.io.Serializable, SPVari
             
             UserDefinedSQLType upstreamType;
             
-            if (typeMapByReverseName.containsKey(nativeType)) {
+            UserDefinedSQLType platformType = findNativeType(nativeTypes, nativeType);
+            if (platformType != null) {
+            	upstreamType = platformType;
+            } else if (typeMapByReverseName.containsKey(nativeType)) {
             	upstreamType = typeMapByReverseName.get(nativeType);
             } else {
             	List<UserDefinedSQLType> upstreamTypes;
@@ -646,6 +658,7 @@ public class SQLColumn extends SQLObject implements java.io.Serializable, SPVari
             	} else if (upstreamTypes.size() == 1) {
             		upstreamType = upstreamTypes.get(0);
             	} else {
+            		upstreamTypes = platformTypesFirst(upstreamTypes, fromPlatform);
             		UserPrompter prompt;
             		if (userPrompters.containsKey(nativeType)) {
             			prompt = userPrompters.get(nativeType);
@@ -694,6 +707,37 @@ public class SQLColumn extends SQLObject implements java.io.Serializable, SPVari
             	type.setUpstreamType(upstreamType);
             }
 		}
+	}
+
+	/**
+	 * Sorts the types so that the ones that are usual on the platform are the
+	 * first ones, for example DECIMAL for the type NUMBER of Oracle.
+	 */
+	private static List<UserDefinedSQLType> platformTypesFirst(List<UserDefinedSQLType> types, String platform) {
+		List<UserDefinedSQLType> sorted = new ArrayList<UserDefinedSQLType>();
+		for (UserDefinedSQLType type : types) {
+			if (NativeSQLTypes.belongsTo(type, platform)) sorted.add(type);
+		}
+		for (UserDefinedSQLType type : types) {
+			if (!sorted.contains(type)) sorted.add(type);
+		}
+		return sorted;
+	}
+
+	/**
+	 * Finds the type that only exists on some platforms with the given name,
+	 * which can include a precision, as in "INTERVAL DAY(2) TO SECOND(6)", or
+	 * an owner, as in "MDSYS.SDO_GEOMETRY".
+	 * 
+	 * @return The type, or null if there is none.
+	 */
+	private static UserDefinedSQLType findNativeType(Map<String, UserDefinedSQLType> nativeTypes, String nativeType) {
+		if (nativeType == null) return null;
+		UserDefinedSQLType type = nativeTypes.get(nativeType);
+		if (type == null) {
+			type = nativeTypes.get(nativeType.replaceAll("\\s*\\([^)]*\\)", "").replaceFirst("^mdsys\\.", ""));
+		}
+		return type;
 	}
 
 	/**
